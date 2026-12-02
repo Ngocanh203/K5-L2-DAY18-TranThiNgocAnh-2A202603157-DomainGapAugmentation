@@ -10,7 +10,7 @@ Nơi train và thiết bị (CPU/GPU): Google Colab, GPU Tesla T4
 
 > Ghi số box giữ, chỉnh, thêm và xóa từ lệnh `labels`. Nêu lỗi gán nhãn và một trường hợp khó quyết định. Dẫn ít nhất hai tên ảnh.
 
-Lệnh `labels` cho tập test ghi nhận 143 box giữ nguyên, 0 box chỉnh, 5 box thêm và 0 box xóa; tập train có 147 box giữ nguyên, 0 box chỉnh, 8 box thêm và 30 box xóa. Lỗi gán sẵn thường gặp là box thừa trên phần nắp capo của xe chụp ảnh, thể hiện rõ ở `r045` và `r047`, ngoài ra model dễ bỏ sót người hoặc xe nhỏ ở xa. Trường hợp khó là người rất nhỏ, bị che một phần hoặc đứng gần xe: tôi chỉ giữ khi còn nhận ra là người đi bộ/đứng và không nhỏ hơn ngưỡng khoảng 12×12 pixel theo quy tắc của bài.
+Lệnh `labels` cho tập test ghi nhận 143 box giữ nguyên, 0 box chỉnh, 5 box thêm và 0 box xóa; tập train có 147 box giữ nguyên, 0 box chỉnh, 8 box thêm và 30 box xóa. Lỗi gán sẵn thường gặp là box thừa trên phần nắp capo của xe chụp ảnh, thể hiện rõ ở `r045` và `r047`, ngoài ra model dễ bỏ sót người hoặc xe nhỏ ở xa. Với trường hợp người rất nhỏ, bị che một phần hoặc đứng gần xe, box chỉ được giữ khi đối tượng vẫn nhận ra là người đi bộ/đứng và không nhỏ hơn ngưỡng khoảng 12×12 pixel theo quy tắc của bài.
 
 ## 2. Baseline và domain gap
 
@@ -29,9 +29,9 @@ Mô hình `synth_only` đạt 95,5 AP50 trên ảnh mô phỏng nhưng chỉ đ�
 
 > Với mỗi lượt, ghi giả thuyết, thay đổi, kết quả và quyết định cho lượt sau. Nêu cách lọc và số ảnh mô phỏng đã dùng. Dẫn ảnh để nhận xét vật thể và box sau biến đổi.
 
-Tôi giữ seed 0 và không lọc theo đêm, mưa hay sương mù để phép so sánh chỉ thay đổi đúng yếu tố đang xét. `thu1` trộn 30 ảnh thật với 200 ảnh synthetic, theo giả thuyết thêm mô phỏng sẽ tăng độ đa dạng; AP50 thật đạt 59,0, chỉ hơn `real_only` 0,5 điểm nên lượng synthetic lớn chưa đem lại lợi ích rõ. `thu2` giảm còn 100 ảnh synthetic và đạt 60,9, tăng 1,9 điểm so với `thu1`, do đó tôi giữ tỷ lệ này cho các lượt augmentation.
+Seed 0 được giữ cố định và dữ liệu không bị lọc theo đêm, mưa hay sương mù để phép so sánh chỉ thay đổi đúng yếu tố đang xét. `thu1` trộn 30 ảnh thật với 200 ảnh synthetic, theo giả thuyết thêm mô phỏng sẽ tăng độ đa dạng; AP50 thật đạt 59,0, chỉ hơn `real_only` 0,5 điểm nên lượng synthetic lớn chưa đem lại lợi ích rõ. `thu2` giảm còn 100 ảnh synthetic và đạt 60,9, tăng 1,9 điểm so với `thu1`; tỷ lệ này vì vậy được giữ cho các lượt augmentation.
 
-`thu3` chỉ thêm lật ngang `fliplr: 0.5` vào `thu2` để đo augmentation đơn giản; AP50 giảm xuống 59,2, precision giảm từ 82,4% xuống 74,8%, nên lật ngang riêng không có lợi trên tập so sánh này. `thu4` giữ lật ngang và thêm augmentation nâng cao `mosaic: 1.0`; AP50 thật tăng lên 62,5, trong đó car đạt 66,4 và person đạt 58,5. Ảnh `results/thu4_batch.jpg` cho thấy box vẫn bám theo vật thể sau khi lật và ghép, nhưng mosaic tạo một số vật thể bị cắt tại đường nối; đây là biến đổi mạnh cần được kiểm soát. Tôi chọn `thu4` vì đạt AP50 cao nhất và precision 86,0%, đồng thời xem `results/thu4_misses.jpg` để xác nhận mô hình vẫn bỏ sót nhiều vật thể nhỏ trong `r028`, `r020` và `r019`.
+`thu3` chỉ thêm lật ngang `fliplr: 0.5` vào `thu2` để đo augmentation đơn giản; AP50 giảm xuống 59,2, precision giảm từ 82,4% xuống 74,8%, nên lật ngang riêng không có lợi trên tập so sánh này. `thu4` giữ lật ngang và thêm augmentation nâng cao `mosaic: 1.0`; AP50 thật tăng lên 62,5, trong đó car đạt 66,4 và person đạt 58,5. Ảnh `results/thu4_batch.jpg` cho thấy box vẫn bám theo vật thể sau khi lật và ghép, nhưng mosaic tạo một số vật thể bị cắt tại đường nối; đây là biến đổi mạnh cần được kiểm soát. `thu4` được chọn vì đạt AP50 cao nhất và precision 86,0%; ảnh `results/thu4_misses.jpg` đồng thời xác nhận mô hình vẫn bỏ sót nhiều vật thể nhỏ trong `r028`, `r020` và `r019`.
 
 ## 4. Kết quả và kết luận
 
