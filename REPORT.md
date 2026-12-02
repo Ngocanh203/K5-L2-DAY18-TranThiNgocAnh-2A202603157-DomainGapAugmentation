@@ -1,7 +1,9 @@
 # Báo cáo Day 18
 
 Mã số: 2A202603157
+
 Link fork GitHub: https://github.com/Ngocanh203/K5-L2-DAY18-TranThiNgocAnh-2A202603157-DomainGapAugmentation
+
 Nơi train và thiết bị (CPU/GPU): Google Colab, GPU Tesla T4
 
 ## 1. Dữ liệu và rà nhãn
